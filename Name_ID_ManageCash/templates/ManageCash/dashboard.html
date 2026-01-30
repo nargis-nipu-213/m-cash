@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Cash Manager{% endblock %}
+
+{% block content %}
+<div class="space-y-10">
+    <div class="relative overflow-hidden bg-slate-900 rounded-[2.5rem] p-8 md:p-12 shadow-2xl text-white">
+        <div class="relative z-10">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tight mb-2">
+                Hello, {{ user.first_name|default:user.username }}!
+            </h1>
+            <p class="text-slate-400 text-lg font-medium">Here's what's happening with your money today.</p>
+        </div>
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-blue-600/20 rounded-full blur-[100px]"></div>
+        <div class="absolute right-20 bottom-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-[80px]"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-6 transition-all hover:shadow-md">
+            <div class="flex flex-col">
+                <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600 mb-4">
+                    <i class="fas fa-arrow-trend-up text-lg"></i>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Income</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">৳{{ total_added|floatformat:2 }}</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-6 transition-all hover:shadow-md">
+            <div class="flex flex-col">
+                <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 mb-4">
+                    <i class="fas fa-arrow-trend-down text-lg"></i>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Expenses</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">৳{{ total_spent|floatformat:2 }}</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-6 transition-all hover:shadow-md">
+            <div class="flex flex-col">
+                <div class="w-12 h-12 {% if balance >= 0 %}bg-blue-50 text-blue-600{% else %}bg-orange-50 text-orange-600{% endif %} rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-wallet text-lg"></i>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Net Balance</p>
+                <p class="text-2xl font-black {% if balance >= 0 %}text-blue-600{% else %}text-red-600{% endif %} mt-1">
+                    ৳{{ balance|floatformat:2 }}
+                </p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] shadow-sm border border-slate-100 p-6 transition-all hover:shadow-md">
+            <div class="flex flex-col">
+                <div class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-4">
+                    <i class="fas fa-bolt text-lg"></i>
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Transactions</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">{{ cash_additions_count|add:expenses_count }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <a href="{% url 'add_cash' %}"
+            class="group relative overflow-hidden bg-emerald-600 p-8 rounded-[2.5rem] shadow-xl shadow-emerald-200 transition-all active:scale-95">
+            <div class="relative z-10 flex items-center justify-between">
+                <div>
+                    <p class="text-emerald-100 text-sm font-bold uppercase tracking-widest mb-1">Inflow</p>
+                    <p class="text-2xl font-black text-white">Add Income</p>
+                </div>
+                <i class="fas fa-plus-circle text-4xl text-white/40 group-hover:text-white/100 transition-all"></i>
+            </div>
+        </a>
+
+        <a href="{% url 'add_expense' %}"
+            class="group relative overflow-hidden bg-slate-900 p-8 rounded-[2.5rem] shadow-xl shadow-slate-200 transition-all active:scale-95">
+            <div class="relative z-10 flex items-center justify-between">
+                <div>
+                    <p class="text-slate-400 text-sm font-bold uppercase tracking-widest mb-1">Outflow</p>
+                    <p class="text-2xl font-black text-white">Add Expense</p>
+                </div>
+                <i class="fas fa-minus-circle text-4xl text-white/40 group-hover:text-red-500 transition-all"></i>
+            </div>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-xl font-bold text-slate-900">Recent Income</h2>
+                <a href="{% url 'cash_list' %}" class="text-xs font-bold uppercase tracking-widest text-emerald-600 hover:text-emerald-700 transition">View All</a>
+            </div>
+
+            {% if recent_added %}
+            <div class="space-y-4">
+                {% for cash in recent_added %}
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl hover:bg-emerald-50/50 transition-colors border border-transparent hover:border-emerald-100">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-emerald-600 shadow-sm">
+                            <i class="fas fa-arrow-up text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800">{{ cash.source }}</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">{{ cash.datetime|date:"d M, Y" }}</p>
+                        </div>
+                    </div>
+                    <p class="text-lg font-black text-emerald-600">+৳{{ cash.amount|floatformat:2 }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-10">
+                <p class="text-slate-400 font-medium">No income recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-xl font-bold text-slate-900">Recent Expenses</h2>
+                <a href="{% url 'expense_list' %}" class="text-xs font-bold uppercase tracking-widest text-red-600 hover:text-red-700 transition">View All</a>
+            </div>
+
+            {% if recent_expenses %}
+            <div class="space-y-4">
+                {% for expense in recent_expenses %}
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl hover:bg-red-50/50 transition-colors border border-transparent hover:border-red-100">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-red-600 shadow-sm">
+                            <i class="fas fa-arrow-down text-xs"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800">{{ expense.description|truncatewords:3 }}</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">{{ expense.datetime|date:"d M, Y" }}</p>
+                        </div>
+                    </div>
+                    <p class="text-lg font-black text-red-600">-৳{{ expense.amount|floatformat:2 }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-10">
+                <p class="text-slate-400 font-medium">No expenses recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
